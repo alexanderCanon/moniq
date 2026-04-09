@@ -4,8 +4,15 @@
  */
 export const endpoints = {
   overviewSummary: "/overview/summary",
-  orders: "/orders",
   products: "/products",
+  productVariants: (productId) => `/products/${productId}/variants`,
+  variantById: (variantId) => `/variants/${variantId}`,
   customers: "/customers",
+  customerById: (customerId) => `/customers/${customerId}`,
+  sales: "/sales",
+  saleById: (saleId) => `/sales/${saleId}`,
+  salePaymentReview: (saleId) => `/sales/${saleId}/payment-review`,
+  saleApprovePayment: (saleId) => `/sales/${saleId}/approve-payment`,
+  saleRejectPayment: (saleId) => `/sales/${saleId}/reject-payment`,
   settings: "/settings/profile",
 };

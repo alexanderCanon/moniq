@@ -22,17 +22,26 @@ export function AppSidebar() {
           MoniQ
         </p>
         <h1 className="mt-2 text-2xl font-semibold tracking-tight text-slate-900">
-          Panel de Gestion
+          Management Panel
         </h1>
       </div>
 
       <nav className="space-y-1.5">
-        {navigationItems.map(({ label, path, icon: Icon }) => (
-          <NavLink key={path} to={path} end={path === "/"} className={getNavItemClasses}>
-            <Icon className="mt-0.5 size-4 shrink-0" />
-            <span>{label}</span>
-          </NavLink>
-        ))}
+        {navigationItems.map((item) => {
+          const IconComponent = item.icon;
+
+          return (
+            <NavLink
+              key={item.path}
+              to={item.path}
+              end={item.path === "/"}
+              className={getNavItemClasses}
+            >
+              <IconComponent className="mt-0.5 size-4 shrink-0" />
+              <span>{item.label}</span>
+            </NavLink>
+          );
+        })}
       </nav>
     </aside>
   );

@@ -1,4 +1,4 @@
-import { Menu, Bell } from "lucide-react";
+import { Bell } from "lucide-react";
 import { useLocation } from "react-router-dom";
 
 import { navigationItems } from "@/app/navigation";
@@ -33,9 +33,6 @@ export function Topbar() {
         </div>
 
         <div className="flex items-center gap-2">
-          <Button variant="outline" size="icon-sm" className="md:hidden" aria-label="Open navigation">
-            <Menu className="size-4" />
-          </Button>
           <Button variant="outline" size="icon-sm" aria-label="Open notifications">
             <Bell className="size-4" />
           </Button>

@@ -10,6 +10,7 @@ export class ApiError extends Error {
     this.status = details.status ?? 500;
     this.code = details.code ?? "UNEXPECTED_ERROR";
     this.details = details.details ?? null;
+    this.meta = details.meta ?? null;
   }
 }
 
@@ -27,47 +28,79 @@ function buildUrl(path, query) {
   return url.toString();
 }
 
-async function parseResponse(response) {
+function buildAuthorizationHeader() {
+  if (!env.apiUsername || !env.apiPassword) {
+    return null;
+  }
+
+  return `Basic ${btoa(`${env.apiUsername}:${env.apiPassword}`)}`;
+}
+
+async function parseEnvelope(response) {
   const contentType = response.headers.get("content-type") ?? "";
   const isJson = contentType.includes("application/json");
-  const payload = isJson ? await response.json() : await response.text();
+  const payload = isJson ? await response.json() : null;
 
   if (!response.ok) {
-    throw new ApiError("Request failed", {
+    throw new ApiError(
+      payload?.error?.message ?? `Request failed with status ${response.status}`,
+      {
+        status: response.status,
+        code: payload?.error?.code ?? "REQUEST_FAILED",
+        details: payload?.error?.details ?? null,
+        meta: payload?.meta ?? null,
+      }
+    );
+  }
+
+  if (!payload || typeof payload !== "object") {
+    throw new ApiError("Unexpected response format", {
       status: response.status,
-      code: payload?.error?.code ?? "REQUEST_FAILED",
-      details: payload?.error?.details ?? payload ?? null,
+      code: "INVALID_RESPONSE",
     });
   }
 
-  return payload;
+  if (payload.error) {
+    throw new ApiError(payload.error.message ?? "Request failed", {
+      status: response.status,
+      code: payload.error.code ?? "REQUEST_FAILED",
+      details: payload.error.details ?? null,
+      meta: payload.meta ?? null,
+    });
+  }
+
+  return {
+    data: payload.data ?? null,
+    meta: payload.meta ?? null,
+  };
 }
 
 /**
  * Shared HTTP client for all backend calls.
  */
 export async function apiRequest(path, options = {}) {
-  const {
-    method = "GET",
-    query,
-    headers,
-    body,
-    signal,
-  } = options;
+  const { method = "GET", query, headers, body, signal } = options;
+  const authHeader = buildAuthorizationHeader();
 
-  const requestInit = {
-    method,
-    signal,
-    headers: {
-      "Content-Type": "application/json",
-      ...headers,
-    },
+  const requestHeaders = {
+    Accept: "application/json",
+    ...headers,
   };
 
-  if (body !== undefined) {
-    requestInit.body = JSON.stringify(body);
+  if (authHeader) {
+    requestHeaders.Authorization = authHeader;
   }
 
-  const response = await fetch(buildUrl(path, query), requestInit);
-  return parseResponse(response);
+  if (body !== undefined) {
+    requestHeaders["Content-Type"] = "application/json";
+  }
+
+  const response = await fetch(buildUrl(path, query), {
+    method,
+    signal,
+    headers: requestHeaders,
+    body: body !== undefined ? JSON.stringify(body) : undefined,
+  });
+
+  return parseEnvelope(response);
 }

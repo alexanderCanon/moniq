@@ -1,7 +1,7 @@
 import {
   LayoutDashboard,
   PackageSearch,
-  ShoppingCart,
+  ReceiptText,
   Users,
   Settings,
 } from "lucide-react";
@@ -17,10 +17,10 @@ export const navigationItems = [
     description: "Business health, revenue snapshots, and alerts.",
   },
   {
-    label: "Orders",
-    path: "/orders",
-    icon: ShoppingCart,
-    description: "Order pipeline, fulfillment status, and incidents.",
+    label: "Sales",
+    path: "/sales",
+    icon: ReceiptText,
+    description: "Sales pipeline, payment review, and approval flow.",
   },
   {
     label: "Products",
