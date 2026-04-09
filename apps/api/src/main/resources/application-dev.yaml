@@ -1,0 +1,18 @@
+spring:
+  datasource:
+    url: ${MONIQ_DATASOURCE_URL:jdbc:postgresql://db:5432/moniq}
+    username: ${MONIQ_DATASOURCE_USERNAME:moniq}
+    password: ${MONIQ_DATASOURCE_PASSWORD:moniq}
+  jpa:
+    show-sql: false
+  flyway:
+    enabled: true
+
+management:
+  endpoint:
+    health:
+      show-details: always
+
+moniq:
+  seed:
+    enabled: ${MONIQ_SEED_ENABLED:true}

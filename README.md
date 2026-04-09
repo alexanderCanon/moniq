@@ -1,16 +1,58 @@
-# React + Vite
+# MoniQ
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+MoniQ is an internal admin panel for small businesses in Guatemala. This repository contains:
 
-Currently, two official plugins are available:
+- `src/`: React + Vite frontend
+- `apps/api`: Spring Boot backend MVP
+- `docs/`: product, domain, architecture, and integration contracts
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Development with Docker
 
-## React Compiler
+The fastest real end-to-end validation path is the `dev` Docker profile. It starts:
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- `web`: Vite frontend in live-reload mode
+- `api`: Spring Boot backend with profile `dev`
+- `db`: PostgreSQL 16
 
-## Expanding the ESLint configuration
+### Start the full stack
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+```powershell
+docker compose --profile dev up --build
+```
+
+### Service URLs
+
+- Frontend: `http://localhost:5173`
+- Backend API: `http://localhost:8080/api/v1`
+- Swagger UI: `http://localhost:8080/api/v1/docs/swagger`
+- Actuator health: `http://localhost:8080/api/v1/actuator/health`
+- PostgreSQL: `localhost:5432`
+
+### Stop the stack
+
+```powershell
+docker compose --profile dev down
+```
+
+### Reset the database volume
+
+```powershell
+docker compose --profile dev down -v
+```
+
+## Local Frontend Only
+
+If you want to run only the frontend outside Docker:
+
+```powershell
+pnpm install
+pnpm dev
+```
+
+The frontend reads `VITE_API_BASE_URL`. See `.env.example`.
+
+## Notes
+
+- The backend seeds a demo workspace plus `owner/admin` users when the database is empty and `MONIQ_SEED_ENABLED=true`.
+- `compose.yml` is tuned for dev, not production.
+- The frontend Vite server is configured for container-friendly host binding and polling-based file watching.

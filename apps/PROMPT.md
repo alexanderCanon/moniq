@@ -1,5 +1,7 @@
 Quiero que construyas el backend MVP de MoniQ en este repo usando Java + Spring Boot, tomando la carpeta docs como fuente de verdad del negocio.
 
+Git, crea una nueva rama para trabajar
+
 Debes implementar el backend con estas decisiones tecnicas obligatorias:
 - Spring Boot
 - PostgreSQL

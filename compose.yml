@@ -1,0 +1,72 @@
+name: moniq
+
+services:
+  db:
+    profiles: ["dev"]
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: moniq
+      POSTGRES_USER: moniq
+      POSTGRES_PASSWORD: moniq
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U moniq -d moniq"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    profiles: ["dev"]
+    build:
+      context: ./apps/api
+      dockerfile: Dockerfile
+      target: dev
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: dev
+      MONIQ_DATASOURCE_URL: jdbc:postgresql://db:5432/moniq
+      MONIQ_DATASOURCE_USERNAME: moniq
+      MONIQ_DATASOURCE_PASSWORD: moniq
+      MONIQ_SEED_ENABLED: "true"
+      MONIQ_SERVER_PORT: "8080"
+    ports:
+      - "8080:8080"
+    working_dir: /workspace
+    volumes:
+      - ./apps/api:/workspace
+      - maven_cache:/root/.m2
+    command: ["./mvnw", "-Dspring-boot.run.profiles=dev", "spring-boot:run"]
+
+  web:
+    profiles: ["dev"]
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: dev
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_started
+    environment:
+      VITE_API_BASE_URL: http://localhost:8080/api/v1
+      VITE_PORT: "5173"
+      CHOKIDAR_USEPOLLING: "true"
+    ports:
+      - "5173:5173"
+    working_dir: /workspace
+    volumes:
+      - .:/workspace
+      - frontend_node_modules:/workspace/node_modules
+    command: ["pnpm", "dev", "--host", "0.0.0.0", "--port", "5173"]
+
+volumes:
+  postgres_data:
+  maven_cache:
+  frontend_node_modules:
